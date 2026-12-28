@@ -86,7 +86,9 @@ export type EngineArgvParts = {
   pluginDir: string | null;
   /**
    * False for a standard-Lore session (`standard-lore.ts`): `--setting-sources ''` is left out,
-   * so the Space's committed settings and the Human Lead's own apply. Absent means true.
+   * so the Space's committed settings and the Human Lead's own apply, and `--strict-mcp-config`
+   * is left out, so their MCP servers are loaded beside the companion's (ai-lore#1562).
+   * Absent means true.
    */
   isolateSettings?: boolean;
   /** The full names of the session server's tools (`mcp__<server>__<tool>`). */
@@ -122,7 +124,7 @@ export function engineArgv(parts: EngineArgvParts): string[] {
     parts.settingsFile,
     '--mcp-config',
     parts.mcpFile,
-    '--strict-mcp-config',
+    ...(parts.isolateSettings === false ? [] : ['--strict-mcp-config']),
     ...(parts.pluginDir !== null ? ['--plugin-dir', parts.pluginDir] : []),
     '--append-system-prompt',
     parts.appendSystemPrompt,
