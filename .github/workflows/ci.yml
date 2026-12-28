@@ -11,7 +11,7 @@ jobs:
   # electron-rebuild postinstall (these tiers run on system node; core's own
   # test rebuilds better-sqlite3 against node as needed).
   fast:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # A required check with no timeout is a merge queue with no bottom. This
     # job ran for six hours before a person cancelled it, because one stale
     # assertion left a self-rescheduling timer alive and the test runner never
@@ -33,7 +33,7 @@ jobs:
   # signal. NOTE: authored but not yet validated against a live runner — the
   # Electron + xvfb setup may need adjustment on its first run.
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Heavier than `fast` — a full Electron build under a virtual display —
     # but it has never taken more than about six minutes.
     timeout-minutes: 30
@@ -74,7 +74,7 @@ jobs:
   # job says so in a warning and does not run the test (a fork's pull request has no secrets either); with it the test runs
   # with AI_LORE_SPACE set, which makes it FAIL rather than skip when the tools are absent.
   plans-e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       AI_LORE_READ_TOKEN: ${{ secrets.AI_LORE_READ_TOKEN }}
