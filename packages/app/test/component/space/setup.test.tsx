@@ -556,6 +556,19 @@ test('"Space from a repository on this computer": Choose… fills the source, de
   expect(screen.getByTestId('setup-source').textContent).toContain('This folder is not changed.');
 });
 
+test('Continue leads to the plan when its validation answers later than the live validation would start', async () => {
+  await renderFlow();
+  type('setup-field-name', 'demo');
+  const slow = deferred<SpaceSetupValidateResult>();
+  cockpit.spaceSetupValidate.mockReset().mockReturnValue(slow.promise);
+  fireEvent.click(screen.getByTestId('setup-continue'));
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, SETUP_VALIDATE_DELAY_MS * 3));
+  });
+  slow.resolve({ ok: true, value: { problems: [], target: null } });
+  await screen.findByTestId('setup-plan');
+});
+
 test('a refusal from the plan survives the live validation that cannot reproduce it, and goes when the form changes', async () => {
   await renderFlow();
   type('setup-field-name', 'demo');

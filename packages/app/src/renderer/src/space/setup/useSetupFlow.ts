@@ -414,13 +414,16 @@ export function useSetupFlow(start: SetupStart): SetupFlowView {
   );
 
   // Live validation: main validates the form a moment after each change, so the
-  // "What will be created" block and the target's state follow the name.
+  // "What will be created" block and the target's state follow the name. It waits
+  // while the form is busy: `showPlan` validates the form itself, and a live
+  // validation started meanwhile would make its answer out of date, so that
+  // Continue did nothing when main was slow to answer.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `parentDir` and `source` change what main validates.
   useEffect(() => {
-    if (stage !== 'form' || (touched.size === 0 && !submitted)) return;
+    if (stage !== 'form' || busy || (touched.size === 0 && !submitted)) return;
     const timer = setTimeout(() => void validate(form), SETUP_VALIDATE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [form, parentDir, source, stage, touched, submitted, validate]);
+  }, [form, parentDir, source, stage, busy, touched, submitted, validate]);
 
   // What the form the plan refused about looked like. The plan's problems stand
   // until this changes: `form` alone is not enough, because `sourceDir` is the
