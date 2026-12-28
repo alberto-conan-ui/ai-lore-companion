@@ -33,7 +33,9 @@ jobs:
   # signal. NOTE: authored but not yet validated against a live runner — the
   # Electron + xvfb setup may need adjustment on its first run.
   e2e:
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.60 cannot install Chromium on Ubuntu 26.04, which
+    # `ubuntu-latest` now gives. Raise it together with Playwright.
+    runs-on: ubuntu-24.04
     # Heavier than `fast` — a full Electron build under a virtual display —
     # but it has never taken more than about six minutes.
     timeout-minutes: 30
