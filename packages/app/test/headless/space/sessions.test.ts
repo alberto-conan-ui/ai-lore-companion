@@ -1156,6 +1156,8 @@ test('ai-lore#144: a Claude Code session of a Space with an AGENTS.md starts wit
     assert.equal(standard.ok, true, JSON.stringify(standard));
     const args = spawned[0]?.engine?.args ?? [];
     assert.ok(!args.includes('--setting-sources'), 'the Space and user settings apply');
+    assert.ok(args.includes('--mcp-config'), "the companion's own server is loaded");
+    assert.ok(!args.includes('--strict-mcp-config'), 'the Space and user MCP servers are loaded');
     assert.ok(!args.includes('--plugin-dir'), 'no lore plugin');
     const appended = args[args.indexOf('--append-system-prompt') + 1] ?? '';
     assert.match(appended, /Read .*\/AGENTS\.md first and follow it/);
@@ -1175,6 +1177,7 @@ test('ai-lore#144: a Claude Code session of a Space with an AGENTS.md starts wit
     assert.equal(guarded.ok, true, JSON.stringify(guarded));
     const guardedArgs = spawned[1]?.engine?.args ?? [];
     assert.ok(guardedArgs.includes('--setting-sources'));
+    assert.ok(guardedArgs.includes('--strict-mcp-config'), "only the companion's own server");
     assert.ok(guardedArgs.includes('--plugin-dir'));
     const guardedSettings = readSettings(
       sessionFilePaths(context.desk.sessions, guarded.value.sessionId),
